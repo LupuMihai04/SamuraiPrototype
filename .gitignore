@@ -1,0 +1,23 @@
+
+# Unreal Engine - Generated files
+Binaries/
+Intermediate/
+Saved/
+DerivedDataCache/
+
+# Visual Studio / IDE
+.vs/
+.vscode/
+.idea/
+*.sln
+*.suo
+*.VC.db
+*.VC.opendb
+
+# Temporary files
+*.log
+*.tmp
+
+# Build outputs - preserve project resources
+Build/*/FileOpenOrder/
+Build/*/PipelineCaches/
