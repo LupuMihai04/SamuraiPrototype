@@ -7,6 +7,12 @@
 #include "Components/ActorComponent.h"
 #include "HealthComponent.generated.h"
 
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(
+    FOnHealthChanged,
+    float, CurrentHealth,
+    float, MaxHealth
+);
+
 UCLASS(ClassGroup = (Custom), meta = (BlueprintSpawnableComponent))
 class SAMURAIPROTOTYPE_API UHealthComponent : public UActorComponent
 {
@@ -14,6 +20,9 @@ class SAMURAIPROTOTYPE_API UHealthComponent : public UActorComponent
 
 public:
     UHealthComponent();
+
+    UPROPERTY(BlueprintAssignable, Category = "Health|Events")
+    FOnHealthChanged OnHealthChanged;
 
     // Reduce health by the specified amount.
     UFUNCTION(BlueprintCallable, Category = "Health")

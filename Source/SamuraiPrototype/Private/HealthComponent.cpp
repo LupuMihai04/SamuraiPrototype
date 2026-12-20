@@ -30,6 +30,8 @@ void UHealthComponent::ApplyDamage(float DamageAmount)
         MaxHealth
     );
 
+    OnHealthChanged.Broadcast(CurrentHealth, MaxHealth);
+
     UE_LOG(LogTemp, Log,
         TEXT("Damage: %.1f | Current HP: %.1f"),
         DamageAmount,
@@ -49,6 +51,8 @@ void UHealthComponent::Heal(float HealAmount)
         0.f,
         MaxHealth
     );
+
+    OnHealthChanged.Broadcast(CurrentHealth, MaxHealth);
 }
 
 bool UHealthComponent::IsDead() const
