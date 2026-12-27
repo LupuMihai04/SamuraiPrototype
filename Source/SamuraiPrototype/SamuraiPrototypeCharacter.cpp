@@ -11,6 +11,8 @@
 #include "EnhancedInputSubsystems.h"
 #include "InputActionValue.h"
 #include "SamuraiPrototype.h"
+#include "Animation/AnimInstance.h"
+#include "Animation/AnimMontage.h"
 
 ASamuraiPrototypeCharacter::ASamuraiPrototypeCharacter()
 {
@@ -90,6 +92,14 @@ void ASamuraiPrototypeCharacter::SetupPlayerInputComponent(UInputComponent* Play
 
 		// Looking
 		EnhancedInputComponent->BindAction(LookAction, ETriggerEvent::Triggered, this, &ASamuraiPrototypeCharacter::Look);
+
+		// Attack
+		EnhancedInputComponent->BindAction(
+			AttackAction,
+			ETriggerEvent::Started,
+			this,
+			&ASamuraiPrototypeCharacter::Attack
+		);
 	}
 	else
 	{
@@ -98,7 +108,15 @@ void ASamuraiPrototypeCharacter::SetupPlayerInputComponent(UInputComponent* Play
 }
 
 void ASamuraiPrototypeCharacter::Move(const FInputActionValue& Value)
-{
+{	
+	UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
+
+	if (AnimInstance && AttackMontage &&
+		AnimInstance->Montage_IsPlaying(AttackMontage))
+	{
+		return;
+	}
+
 	// input is a Vector2D
 	FVector2D MovementVector = Value.Get<FVector2D>();
 
@@ -165,4 +183,30 @@ void ASamuraiPrototypeCharacter::StartSprint()
 void ASamuraiPrototypeCharacter::StopSprint()
 {
 	GetCharacterMovement()->MaxWalkSpeed = WalkSpeed;
+}
+
+void ASamuraiPrototypeCharacter::Attack()
+{
+	if (!AttackMontage)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("AttackMontage is not assigned!"));
+		return;
+	}
+
+	UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
+
+	if (!AnimInstance)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("Animation Instance not found!"));
+		return;
+	}
+
+	// Nu repornim atacul dacă animația este deja în desfășurare
+	if (AnimInstance->Montage_IsPlaying(AttackMontage))
+	{
+		return;
+	}
+
+	GetCharacterMovement()->StopMovementImmediately();
+	AnimInstance->Montage_Play(AttackMontage);
 }
